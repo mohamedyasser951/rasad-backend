@@ -35,9 +35,5 @@ class Contractor(TimeStampedModel):
 
     # ── computed metrics (annotated by the viewset) ──
     @property
-    def violations_count(self):
-        return getattr(self, "_violations_count", 0)
-
-    @property
     def projects_count(self):
         return getattr(self, "_projects_count", 0)

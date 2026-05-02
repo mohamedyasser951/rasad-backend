@@ -47,13 +47,6 @@ class DashboardView(APIView):
             .order_by("-created_at")[:100]
         )
 
-        # Alerts (contractors near suspension)
-        at_risk = (
-            Contractor.objects.filter(is_deleted=False, is_active=True)
-            .annotate(violation_count=Count("reports", filter=Q(reports__status="violation")))
-            .filter(violation_count__gte=3)
-            .values("id", "name", "violation_count")
-        )
 
         return Response({
             "status": "success",
@@ -67,6 +60,5 @@ class DashboardView(APIView):
                 "status_breakdown": list(status_breakdown),
                 "type_breakdown": list(type_breakdown),
                 "map_points": map_points,
-                "at_risk_contractors": list(at_risk),
             },
         })

@@ -31,7 +31,6 @@ class ContractorViewSet(SoftDeleteMixin, viewsets.ModelViewSet):
         return (
             Contractor.objects.filter(is_deleted=False)
             .annotate(
-                violations_count=Count("reports", filter=Q(reports__status="violation"), distinct=True),
                 reports_count=Count("reports", distinct=True),
                 daily_work_count=Count("dailywork", distinct=True),
             )
