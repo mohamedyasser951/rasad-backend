@@ -167,6 +167,7 @@ MEDIA_ROOT = BASE_DIR / config("MEDIA_ROOT", default="media")
 # Security
 CSRF_TRUSTED_ORIGINS = [f"https://{host}" for host in ALLOWED_HOSTS if "onrender.com" in host]
 if not CSRF_TRUSTED_ORIGINS:
-    CSRF_TRUSTED_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    CSRF_TRUSTED_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"    "rasad-backend.onrender.com"
+]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
