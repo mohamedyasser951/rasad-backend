@@ -24,7 +24,7 @@ class Command(BaseCommand):
         if created:
             admin.set_password("admin123!")
             admin.save()
-            self.stdout.write(self.style.SUCCESS("  ✓ Admin created: admin@rasad.com / admin123!"))
+            self.stdout.write(self.style.SUCCESS("  [OK] Admin created: admin@rasad.com / admin123!"))
         else:
             self.stdout.write("  - Admin already exists")
 
@@ -40,7 +40,7 @@ class Command(BaseCommand):
                                                         defaults=data)
             companies.append(co)
             if created:
-                self.stdout.write(self.style.SUCCESS(f"  ✓ Company: {co.name}"))
+                self.stdout.write(self.style.SUCCESS(f"  [OK] Company: {co.name}"))
 
         # Managers
         managers_data = [
@@ -58,7 +58,7 @@ class Command(BaseCommand):
                 mgr.save()
                 self.stdout.write(
                     self.style.SUCCESS(
-                        f"  ✓ Manager: {data['email']} → {data['company'].name}"
+                        f"  [OK] Manager: {data['email']} -> {data['company'].name}"
                     )
                 )
 
