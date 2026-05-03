@@ -22,13 +22,24 @@ class UserManager(BaseUserManager):
 class User(AbstractBaseUser, PermissionsMixin):
     class Role(models.TextChoices):
         ADMIN = "admin", "Admin"
-        MANAGER = "manager", "Manager"
+        SUPERVISOR = "supervisor", "Supervisor"
+        USER = "user", "User"
+        MANAGER = "manager", "Manager" # Keeping for compatibility
 
     name = models.CharField(max_length=255)
     email = models.EmailField(unique=True)
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.MANAGER)
 
-    # nullable for Admin; required for Manager
+    # nullable for Admin/User; required for Supervisor
+    contractor = models.OneToOneField(
+        "contractors.Contractor",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="supervisor_user",
+        verbose_name="المقاول التابع له",
+    )
+
     company = models.ForeignKey(
         "companies.Company",
         on_delete=models.SET_NULL,

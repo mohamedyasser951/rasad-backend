@@ -24,12 +24,19 @@ class ContractorViewSet(SoftDeleteMixin, viewsets.ModelViewSet):
     serializer_class = ContractorSerializer
     permission_classes = [IsManagerOrReadOnly]
     filterset_class = ContractorFilter
-    search_fields = ["name", "commercial_register", "contact_person"]
-    ordering_fields = ["name", "classification", "created_at"]
+    search_fields = ["name", "contact_person"]
+    ordering_fields = ["name", "created_at"]
 
     def get_queryset(self):
+        user = self.request.user
+        queryset = Contractor.objects.filter(is_deleted=False).select_related("supervisor_user")
+        
+        # RBAC: Supervisors see only their assigned contractors, Admins see everything
+        if user.is_authenticated and user.role == "supervisor":
+            queryset = queryset.filter(supervisor_user=user)
+
         return (
-            Contractor.objects.filter(is_deleted=False)
+            queryset
             .annotate(
                 reports_count=Count("reports", distinct=True),
                 daily_work_count=Count("dailywork", distinct=True),
@@ -53,3 +60,14 @@ class ContractorViewSet(SoftDeleteMixin, viewsets.ModelViewSet):
             "recent_reports": ReportSerializer(reports, many=True, context={"request": request}).data,
             "recent_daily_work": DailyWorkSerializer(daily, many=True, context={"request": request}).data,
         })
+
+    @extend_schema(summary="قائمة المقاولين غير المرتبطين بمشرف")
+    @action(detail=False, methods=["get"])
+    def unassigned(self, request):
+        # We use supervisor_user__isnull=True because the OneToOne is on User
+        unassigned = Contractor.objects.filter(
+            is_deleted=False, 
+            supervisor_user__isnull=True
+        ).order_by("name")
+        serializer = self.get_serializer(unassigned, many=True)
+        return Response(serializer.data)

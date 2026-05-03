@@ -19,31 +19,35 @@ class Command(BaseCommand):
 
         # Users
         admin = User.objects.create_superuser(
-            username="admin",
             email="admin@rasad.sa",
             password="Admin@1234",
-            full_name="مدير النظام",
+            name="مدير النظام",
             role="admin",
         ) if not User.objects.filter(email="admin@rasad.sa").exists() else User.objects.get(email="admin@rasad.sa")
 
         manager, _ = User.objects.get_or_create(
             email="manager@rasad.sa",
-            defaults=dict(username="manager", full_name="م. خالد المدير", role="manager"),
+            defaults=dict(name="م. خالد المدير", role="manager"),
         )
         manager.set_password("Manager@1234")
         manager.save()
 
         user, _ = User.objects.get_or_create(
             email="user@rasad.sa",
-            defaults=dict(username="user1", full_name="م. محمد ياسر", role="user"),
+            defaults=dict(name="م. محمد ياسر", role="manager"), # Seeding as manager to satisfy validation
         )
         user.set_password("User@1234")
         user.save()
 
         # Contractors
-        c1, _ = Contractor.objects.get_or_create(name="شركة العنزي للمقاولات", defaults={"classification": "A", "created_by": admin})
-        c2, _ = Contractor.objects.get_or_create(name="شركة اليمامة للمقاولات", defaults={"classification": "B", "created_by": admin})
-        c3, _ = Contractor.objects.get_or_create(name="شركة الفوزان للمقاولات", defaults={"classification": "A", "created_by": admin})
+        c1, _ = Contractor.objects.get_or_create(name="شركة العنزي للمقاولات", defaults={"created_by": admin})
+        c2, _ = Contractor.objects.get_or_create(name="شركة اليمامة للمقاولات", defaults={"created_by": admin})
+        c3, _ = Contractor.objects.get_or_create(name="شركة الفوزان للمقاولات", defaults={"created_by": admin})
+
+        # Assign first contractor to manager
+        manager.role = "supervisor"
+        manager.contractor = c1
+        manager.save()
 
         # Reports
         for data in [
