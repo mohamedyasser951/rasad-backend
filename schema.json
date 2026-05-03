@@ -1,0 +1,2773 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "الراصد – Rasad API",
+        "version": "1.0.0",
+        "description": "Contractor monitoring and daily work documentation system. Base URL: /api/v1/ | Auth: Bearer JWT"
+    },
+    "paths": {
+        "/api/v1/auth/change-password/": {
+            "post": {
+                "operationId": "v1_auth_change_password_create",
+                "description": "POST /api/auth/change-password/",
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/login/": {
+            "post": {
+                "operationId": "v1_auth_login_create",
+                "description": "POST /api/auth/login/  — returns access + refresh tokens + user info.",
+                "tags": [
+                    "v1"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CustomTokenObtainPairRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CustomTokenObtainPairRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CustomTokenObtainPairRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/logout/": {
+            "post": {
+                "operationId": "v1_auth_logout_create",
+                "description": "POST /api/auth/logout/  — blacklists the refresh token.",
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/me/": {
+            "get": {
+                "operationId": "v1_auth_me_retrieve",
+                "description": "GET /api/auth/me/  — returns the current user's profile.",
+                "tags": [
+                    "v1"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/contractors/": {
+            "get": {
+                "operationId": "v1_contractors_list",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "قائمة المقاولين",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "classification",
+                        "schema": {
+                            "type": "string",
+                            "title": "التصنيف",
+                            "enum": [
+                                "A",
+                                "B",
+                                "C",
+                                "D"
+                            ]
+                        },
+                        "description": "* `A` - تصنيف أ\n* `B` - تصنيف ب\n* `C` - تصنيف ج\n* `D` - تصنيف د"
+                    },
+                    {
+                        "in": "query",
+                        "name": "is_active",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "name",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "ordering",
+                        "required": false,
+                        "in": "query",
+                        "description": "أي حقل يجب استخدامه عند ترتيب النتائج.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "رقم الصفحة ضمن النتائج المقسمة.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page_size",
+                        "required": false,
+                        "in": "query",
+                        "description": "عدد النتائج التي يجب إرجاعها في كل صفحة.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "required": false,
+                        "in": "query",
+                        "description": "مصطلح البحث.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "Contractors"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedContractorList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1_contractors_create",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "إضافة مقاول",
+                "tags": [
+                    "Contractors"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ContractorRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ContractorRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ContractorRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Contractor"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/contractors/{id}/": {
+            "get": {
+                "operationId": "v1_contractors_retrieve",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "تفاصيل مقاول",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا مقاول.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Contractors"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Contractor"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1_contractors_update",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "تعديل مقاول",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا مقاول.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Contractors"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ContractorRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ContractorRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ContractorRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Contractor"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "v1_contractors_partial_update",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "تعديل جزئي",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا مقاول.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Contractors"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedContractorRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedContractorRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedContractorRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Contractor"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1_contractors_destroy",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "حذف مقاول",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا مقاول.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Contractors"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/contractors/{id}/profile/": {
+            "get": {
+                "operationId": "v1_contractors_profile_retrieve",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "ملف المقاول (التقارير + الأعمال اليومية)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا مقاول.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Contractors"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Contractor"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/daily-work/": {
+            "get": {
+                "operationId": "v1_daily_work_list",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "قائمة الأعمال اليومية",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "contractor_id",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "created_at_after",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "ordering",
+                        "required": false,
+                        "in": "query",
+                        "description": "أي حقل يجب استخدامه عند ترتيب النتائج.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "رقم الصفحة ضمن النتائج المقسمة.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page_size",
+                        "required": false,
+                        "in": "query",
+                        "description": "عدد النتائج التي يجب إرجاعها في كل صفحة.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "required": false,
+                        "in": "query",
+                        "description": "مصطلح البحث.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "schema": {
+                            "type": "string",
+                            "title": "الحالة",
+                            "enum": [
+                                "completed",
+                                "pending",
+                                "rejected"
+                            ]
+                        },
+                        "description": "* `pending` - قيد الانتظار\n* `completed` - مكتمل\n* `rejected` - مرفوض"
+                    },
+                    {
+                        "in": "query",
+                        "name": "work_date",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "work_date_after",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "work_date_before",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "tags": [
+                    "Daily Work"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedDailyWorkList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1_daily_work_create",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "إضافة عمل يومي",
+                "tags": [
+                    "Daily Work"
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DailyWorkRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DailyWorkRequest"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DailyWorkRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DailyWork"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/daily-work/{id}/": {
+            "get": {
+                "operationId": "v1_daily_work_retrieve",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "تفاصيل عمل يومي",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا عمل يومي.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Daily Work"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DailyWork"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1_daily_work_update",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "تعديل عمل يومي",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا عمل يومي.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Daily Work"
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DailyWorkRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DailyWorkRequest"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DailyWorkRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DailyWork"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "v1_daily_work_partial_update",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "تعديل جزئي",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا عمل يومي.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Daily Work"
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedDailyWorkRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedDailyWorkRequest"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedDailyWorkRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DailyWork"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1_daily_work_destroy",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "حذف عمل يومي",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا عمل يومي.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Daily Work"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/daily-work/{id}/change_status/": {
+            "patch": {
+                "operationId": "v1_daily_work_change_status_partial_update",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "تغيير حالة العمل اليومي",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا عمل يومي.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Daily Work"
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedDailyWorkRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedDailyWorkRequest"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedDailyWorkRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DailyWork"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/dashboard/": {
+            "get": {
+                "operationId": "v1_dashboard_retrieve",
+                "summary": "KPI لوحة التحكم الرئيسية",
+                "tags": [
+                    "Dashboard"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/reports/": {
+            "get": {
+                "operationId": "v1_reports_list",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "قائمة البلاغات",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "contractor",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "created_at_after",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "created_at_before",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "ordering",
+                        "required": false,
+                        "in": "query",
+                        "description": "أي حقل يجب استخدامه عند ترتيب النتائج.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "رقم الصفحة ضمن النتائج المقسمة.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page_size",
+                        "required": false,
+                        "in": "query",
+                        "description": "عدد النتائج التي يجب إرجاعها في كل صفحة.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "required": false,
+                        "in": "query",
+                        "description": "مصطلح البحث.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "schema": {
+                            "type": "string",
+                            "title": "الحالة",
+                            "enum": [
+                                "closed",
+                                "completed",
+                                "in_progress",
+                                "new",
+                                "violation"
+                            ]
+                        },
+                        "description": "* `new` - جديد\n* `in_progress` - قيد التنفيذ\n* `completed` - مكتمل\n* `violation` - مخالفة\n* `closed` - مغلق"
+                    },
+                    {
+                        "in": "query",
+                        "name": "type",
+                        "schema": {
+                            "type": "string",
+                            "title": "نوع البلاغ",
+                            "enum": [
+                                "asphalt",
+                                "lighting",
+                                "other",
+                                "sidewalk"
+                            ]
+                        },
+                        "description": "* `lighting` - إنارة\n* `asphalt` - أسفلت\n* `sidewalk` - رصيف\n* `other` - أخرى"
+                    }
+                ],
+                "tags": [
+                    "Reports"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedReportList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1_reports_create",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "إضافة بلاغ جديد",
+                "tags": [
+                    "Reports"
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReportRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReportRequest"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReportRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Report"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/reports/{id}/": {
+            "get": {
+                "operationId": "v1_reports_retrieve",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "تفاصيل البلاغ",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا بلاغ.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Reports"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Report"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1_reports_update",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "تعديل بلاغ",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا بلاغ.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Reports"
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReportRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReportRequest"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReportRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Report"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "v1_reports_partial_update",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "تعديل جزئي",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا بلاغ.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Reports"
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedReportRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedReportRequest"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedReportRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Report"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1_reports_destroy",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "حذف بلاغ",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا بلاغ.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Reports"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/reports/{id}/change_status/": {
+            "patch": {
+                "operationId": "v1_reports_change_status_partial_update",
+                "description": "Mixin for soft-delete: sets is_deleted=True instead of hard delete.",
+                "summary": "تغيير حالة البلاغ",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا بلاغ.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Reports"
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedReportRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedReportRequest"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedReportRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Report"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/users/": {
+            "get": {
+                "operationId": "v1_users_list",
+                "summary": "قائمة المستخدمين",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "is_active",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "ordering",
+                        "required": false,
+                        "in": "query",
+                        "description": "أي حقل يجب استخدامه عند ترتيب النتائج.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "رقم الصفحة ضمن النتائج المقسمة.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page_size",
+                        "required": false,
+                        "in": "query",
+                        "description": "عدد النتائج التي يجب إرجاعها في كل صفحة.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "role",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "admin",
+                                "manager"
+                            ]
+                        },
+                        "description": "* `admin` - Admin\n* `manager` - Manager"
+                    },
+                    {
+                        "name": "search",
+                        "required": false,
+                        "in": "query",
+                        "description": "مصطلح البحث.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "Users"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedUserListList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1_users_create",
+                "summary": "إضافة مستخدم",
+                "tags": [
+                    "Users"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserCreateRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserCreateRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserCreateRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserCreate"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/users/{id}/": {
+            "get": {
+                "operationId": "v1_users_retrieve",
+                "summary": "تفاصيل مستخدم",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا User.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Users"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1_users_update",
+                "summary": "تعديل مستخدم",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا User.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Users"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserUpdateRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserUpdateRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserUpdateRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserUpdate"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "v1_users_partial_update",
+                "summary": "تعديل جزئي",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا User.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Users"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedUserUpdateRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedUserUpdateRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedUserUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserUpdate"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1_users_destroy",
+                "summary": "حذف مستخدم",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا User.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Users"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/users/{id}/set_password/": {
+            "post": {
+                "operationId": "v1_users_set_password_create",
+                "summary": "تغيير كلمة المرور",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "نوع رقم صحيح فريد يحدد هذا User.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Users"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserListRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserListRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserListRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "ClassificationEnum": {
+                "enum": [
+                    "A",
+                    "B",
+                    "C",
+                    "D"
+                ],
+                "type": "string",
+                "description": "* `A` - تصنيف أ\n* `B` - تصنيف ب\n* `C` - تصنيف ج\n* `D` - تصنيف د"
+            },
+            "Contractor": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "اسم الشركة",
+                        "maxLength": 255
+                    },
+                    "classification": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ClassificationEnum"
+                            }
+                        ],
+                        "title": "التصنيف"
+                    },
+                    "classification_display": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "commercial_register": {
+                        "type": "string",
+                        "title": "السجل التجاري",
+                        "maxLength": 50
+                    },
+                    "contact_person": {
+                        "type": "string",
+                        "title": "مسؤول التواصل",
+                        "maxLength": 150
+                    },
+                    "phone": {
+                        "type": "string",
+                        "title": "رقم الهاتف",
+                        "maxLength": 20
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "title": "البريد الإلكتروني",
+                        "maxLength": 254
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "title": "نشط"
+                    },
+                    "reports_count": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "default": 0
+                    },
+                    "daily_work_count": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "default": 0
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "title": "تاريخ الإنشاء"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "title": "تاريخ التحديث"
+                    }
+                },
+                "required": [
+                    "classification_display",
+                    "created_at",
+                    "daily_work_count",
+                    "id",
+                    "name",
+                    "reports_count",
+                    "updated_at"
+                ]
+            },
+            "ContractorMinimal": {
+                "type": "object",
+                "description": "Used as nested object inside Report / DailyWork.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "اسم الشركة",
+                        "maxLength": 255
+                    },
+                    "classification": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ClassificationEnum"
+                            }
+                        ],
+                        "title": "التصنيف"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ]
+            },
+            "ContractorMinimalRequest": {
+                "type": "object",
+                "description": "Used as nested object inside Report / DailyWork.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "اسم الشركة",
+                        "maxLength": 255
+                    },
+                    "classification": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ClassificationEnum"
+                            }
+                        ],
+                        "title": "التصنيف"
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "ContractorRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "اسم الشركة",
+                        "maxLength": 255
+                    },
+                    "classification": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ClassificationEnum"
+                            }
+                        ],
+                        "title": "التصنيف"
+                    },
+                    "commercial_register": {
+                        "type": "string",
+                        "title": "السجل التجاري",
+                        "maxLength": 50
+                    },
+                    "contact_person": {
+                        "type": "string",
+                        "title": "مسؤول التواصل",
+                        "maxLength": 150
+                    },
+                    "phone": {
+                        "type": "string",
+                        "title": "رقم الهاتف",
+                        "maxLength": 20
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "title": "البريد الإلكتروني",
+                        "maxLength": 254
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "title": "نشط"
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "CustomTokenObtainPairRequest": {
+                "type": "object",
+                "description": "Extend JWT payload with user info.",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "writeOnly": true,
+                        "minLength": 1
+                    },
+                    "password": {
+                        "type": "string",
+                        "writeOnly": true,
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "email",
+                    "password"
+                ]
+            },
+            "DailyWork": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "contractor": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ContractorMinimal"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "supervisor_name": {
+                        "type": "string",
+                        "title": "اسم المشرف",
+                        "maxLength": 150
+                    },
+                    "activity": {
+                        "type": "string",
+                        "title": "النشاط",
+                        "maxLength": 500
+                    },
+                    "workers_count": {
+                        "type": "integer",
+                        "maximum": 2147483647,
+                        "minimum": 0,
+                        "title": "عدد العمال"
+                    },
+                    "machines_count": {
+                        "type": "integer",
+                        "maximum": 2147483647,
+                        "minimum": 0,
+                        "title": "عدد الآلات"
+                    },
+                    "latitude": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,3}(?:\\.\\d{0,6})?$",
+                        "nullable": true,
+                        "title": "خط العرض"
+                    },
+                    "longitude": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,3}(?:\\.\\d{0,6})?$",
+                        "nullable": true,
+                        "title": "خط الطول"
+                    },
+                    "location_name": {
+                        "type": "string",
+                        "title": "اسم الموقع",
+                        "maxLength": 255
+                    },
+                    "notes": {
+                        "type": "string",
+                        "title": "الملاحظات"
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DailyWorkStatusEnum"
+                            }
+                        ],
+                        "title": "الحالة"
+                    },
+                    "status_display": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "before_image": {
+                        "type": "string",
+                        "format": "uri",
+                        "nullable": true,
+                        "title": "صورة قبل"
+                    },
+                    "before_image_url": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "after_image": {
+                        "type": "string",
+                        "format": "uri",
+                        "nullable": true,
+                        "title": "صورة بعد"
+                    },
+                    "after_image_url": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "work_date": {
+                        "type": "string",
+                        "format": "date",
+                        "readOnly": true,
+                        "title": "تاريخ العمل"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "title": "تاريخ الإنشاء"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "title": "تاريخ التحديث"
+                    },
+                    "created_by": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true,
+                        "title": "أُنشئ بواسطة"
+                    }
+                },
+                "required": [
+                    "activity",
+                    "after_image_url",
+                    "before_image_url",
+                    "contractor",
+                    "created_at",
+                    "created_by",
+                    "id",
+                    "status_display",
+                    "supervisor_name",
+                    "updated_at",
+                    "work_date"
+                ]
+            },
+            "DailyWorkRequest": {
+                "type": "object",
+                "properties": {
+                    "contractor_id": {
+                        "type": "integer",
+                        "writeOnly": true
+                    },
+                    "supervisor_name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "اسم المشرف",
+                        "maxLength": 150
+                    },
+                    "activity": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "النشاط",
+                        "maxLength": 500
+                    },
+                    "workers_count": {
+                        "type": "integer",
+                        "maximum": 2147483647,
+                        "minimum": 0,
+                        "title": "عدد العمال"
+                    },
+                    "machines_count": {
+                        "type": "integer",
+                        "maximum": 2147483647,
+                        "minimum": 0,
+                        "title": "عدد الآلات"
+                    },
+                    "latitude": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,3}(?:\\.\\d{0,6})?$",
+                        "nullable": true,
+                        "title": "خط العرض"
+                    },
+                    "longitude": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,3}(?:\\.\\d{0,6})?$",
+                        "nullable": true,
+                        "title": "خط الطول"
+                    },
+                    "location_name": {
+                        "type": "string",
+                        "title": "اسم الموقع",
+                        "maxLength": 255
+                    },
+                    "notes": {
+                        "type": "string",
+                        "title": "الملاحظات"
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DailyWorkStatusEnum"
+                            }
+                        ],
+                        "title": "الحالة"
+                    },
+                    "before_image": {
+                        "type": "string",
+                        "format": "binary",
+                        "nullable": true,
+                        "title": "صورة قبل"
+                    },
+                    "after_image": {
+                        "type": "string",
+                        "format": "binary",
+                        "nullable": true,
+                        "title": "صورة بعد"
+                    }
+                },
+                "required": [
+                    "activity",
+                    "contractor_id",
+                    "supervisor_name"
+                ]
+            },
+            "DailyWorkStatusEnum": {
+                "enum": [
+                    "pending",
+                    "completed",
+                    "rejected"
+                ],
+                "type": "string",
+                "description": "* `pending` - قيد الانتظار\n* `completed` - مكتمل\n* `rejected` - مرفوض"
+            },
+            "PaginatedContractorList": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Contractor"
+                        }
+                    }
+                }
+            },
+            "PaginatedDailyWorkList": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DailyWork"
+                        }
+                    }
+                }
+            },
+            "PaginatedReportList": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Report"
+                        }
+                    }
+                }
+            },
+            "PaginatedUserListList": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UserList"
+                        }
+                    }
+                }
+            },
+            "PatchedContractorRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "اسم الشركة",
+                        "maxLength": 255
+                    },
+                    "classification": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ClassificationEnum"
+                            }
+                        ],
+                        "title": "التصنيف"
+                    },
+                    "commercial_register": {
+                        "type": "string",
+                        "title": "السجل التجاري",
+                        "maxLength": 50
+                    },
+                    "contact_person": {
+                        "type": "string",
+                        "title": "مسؤول التواصل",
+                        "maxLength": 150
+                    },
+                    "phone": {
+                        "type": "string",
+                        "title": "رقم الهاتف",
+                        "maxLength": 20
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "title": "البريد الإلكتروني",
+                        "maxLength": 254
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "title": "نشط"
+                    }
+                }
+            },
+            "PatchedDailyWorkRequest": {
+                "type": "object",
+                "properties": {
+                    "contractor_id": {
+                        "type": "integer",
+                        "writeOnly": true
+                    },
+                    "supervisor_name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "اسم المشرف",
+                        "maxLength": 150
+                    },
+                    "activity": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "النشاط",
+                        "maxLength": 500
+                    },
+                    "workers_count": {
+                        "type": "integer",
+                        "maximum": 2147483647,
+                        "minimum": 0,
+                        "title": "عدد العمال"
+                    },
+                    "machines_count": {
+                        "type": "integer",
+                        "maximum": 2147483647,
+                        "minimum": 0,
+                        "title": "عدد الآلات"
+                    },
+                    "latitude": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,3}(?:\\.\\d{0,6})?$",
+                        "nullable": true,
+                        "title": "خط العرض"
+                    },
+                    "longitude": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,3}(?:\\.\\d{0,6})?$",
+                        "nullable": true,
+                        "title": "خط الطول"
+                    },
+                    "location_name": {
+                        "type": "string",
+                        "title": "اسم الموقع",
+                        "maxLength": 255
+                    },
+                    "notes": {
+                        "type": "string",
+                        "title": "الملاحظات"
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DailyWorkStatusEnum"
+                            }
+                        ],
+                        "title": "الحالة"
+                    },
+                    "before_image": {
+                        "type": "string",
+                        "format": "binary",
+                        "nullable": true,
+                        "title": "صورة قبل"
+                    },
+                    "after_image": {
+                        "type": "string",
+                        "format": "binary",
+                        "nullable": true,
+                        "title": "صورة بعد"
+                    }
+                }
+            },
+            "PatchedReportRequest": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TypeEnum"
+                            }
+                        ],
+                        "title": "نوع البلاغ"
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ReportStatusEnum"
+                            }
+                        ],
+                        "title": "الحالة"
+                    },
+                    "location_name": {
+                        "type": "string",
+                        "title": "اسم الموقع",
+                        "maxLength": 255
+                    },
+                    "latitude": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,9}(?:\\.\\d{0,9})?$",
+                        "nullable": true,
+                        "title": "خط العرض"
+                    },
+                    "longitude": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,9}(?:\\.\\d{0,9})?$",
+                        "nullable": true,
+                        "title": "خط الطول"
+                    },
+                    "observer_name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "اسم المراقب",
+                        "maxLength": 150
+                    },
+                    "contractor_id": {
+                        "type": "integer",
+                        "writeOnly": true,
+                        "nullable": true
+                    },
+                    "notes": {
+                        "type": "string",
+                        "title": "الملاحظات"
+                    },
+                    "before_image": {
+                        "type": "string",
+                        "format": "binary",
+                        "nullable": true,
+                        "title": "صورة قبل"
+                    },
+                    "after_image": {
+                        "type": "string",
+                        "format": "binary",
+                        "nullable": true,
+                        "title": "صورة بعد"
+                    }
+                }
+            },
+            "PatchedUserUpdateRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                    },
+                    "role": {
+                        "$ref": "#/components/schemas/RoleEnum"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "Report": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "report_number": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "رقم البلاغ"
+                    },
+                    "type": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TypeEnum"
+                            }
+                        ],
+                        "title": "نوع البلاغ"
+                    },
+                    "type_display": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ReportStatusEnum"
+                            }
+                        ],
+                        "title": "الحالة"
+                    },
+                    "status_display": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "location_name": {
+                        "type": "string",
+                        "title": "اسم الموقع",
+                        "maxLength": 255
+                    },
+                    "latitude": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,9}(?:\\.\\d{0,9})?$",
+                        "nullable": true,
+                        "title": "خط العرض"
+                    },
+                    "longitude": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,9}(?:\\.\\d{0,9})?$",
+                        "nullable": true,
+                        "title": "خط الطول"
+                    },
+                    "observer_name": {
+                        "type": "string",
+                        "title": "اسم المراقب",
+                        "maxLength": 150
+                    },
+                    "contractor": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ContractorMinimal"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "notes": {
+                        "type": "string",
+                        "title": "الملاحظات"
+                    },
+                    "before_image": {
+                        "type": "string",
+                        "format": "uri",
+                        "nullable": true,
+                        "title": "صورة قبل"
+                    },
+                    "before_image_url": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "after_image": {
+                        "type": "string",
+                        "format": "uri",
+                        "nullable": true,
+                        "title": "صورة بعد"
+                    },
+                    "after_image_url": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "title": "تاريخ الإنشاء"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "title": "تاريخ التحديث"
+                    },
+                    "created_by": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true,
+                        "title": "أُنشئ بواسطة"
+                    }
+                },
+                "required": [
+                    "after_image_url",
+                    "before_image_url",
+                    "contractor",
+                    "created_at",
+                    "created_by",
+                    "id",
+                    "observer_name",
+                    "report_number",
+                    "status_display",
+                    "type",
+                    "type_display",
+                    "updated_at"
+                ]
+            },
+            "ReportRequest": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TypeEnum"
+                            }
+                        ],
+                        "title": "نوع البلاغ"
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ReportStatusEnum"
+                            }
+                        ],
+                        "title": "الحالة"
+                    },
+                    "location_name": {
+                        "type": "string",
+                        "title": "اسم الموقع",
+                        "maxLength": 255
+                    },
+                    "latitude": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,9}(?:\\.\\d{0,9})?$",
+                        "nullable": true,
+                        "title": "خط العرض"
+                    },
+                    "longitude": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,9}(?:\\.\\d{0,9})?$",
+                        "nullable": true,
+                        "title": "خط الطول"
+                    },
+                    "observer_name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "اسم المراقب",
+                        "maxLength": 150
+                    },
+                    "contractor_id": {
+                        "type": "integer",
+                        "writeOnly": true,
+                        "nullable": true
+                    },
+                    "notes": {
+                        "type": "string",
+                        "title": "الملاحظات"
+                    },
+                    "before_image": {
+                        "type": "string",
+                        "format": "binary",
+                        "nullable": true,
+                        "title": "صورة قبل"
+                    },
+                    "after_image": {
+                        "type": "string",
+                        "format": "binary",
+                        "nullable": true,
+                        "title": "صورة بعد"
+                    }
+                },
+                "required": [
+                    "observer_name",
+                    "type"
+                ]
+            },
+            "ReportStatusEnum": {
+                "enum": [
+                    "new",
+                    "in_progress",
+                    "completed",
+                    "violation",
+                    "closed"
+                ],
+                "type": "string",
+                "description": "* `new` - جديد\n* `in_progress` - قيد التنفيذ\n* `completed` - مكتمل\n* `violation` - مخالفة\n* `closed` - مغلق"
+            },
+            "RoleEnum": {
+                "enum": [
+                    "admin",
+                    "manager"
+                ],
+                "type": "string",
+                "description": "* `admin` - Admin\n* `manager` - Manager"
+            },
+            "TypeEnum": {
+                "enum": [
+                    "lighting",
+                    "asphalt",
+                    "sidewalk",
+                    "other"
+                ],
+                "type": "string",
+                "description": "* `lighting` - إنارة\n* `asphalt` - أسفلت\n* `sidewalk` - رصيف\n* `other` - أخرى"
+            },
+            "UserCreate": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "role": {
+                        "$ref": "#/components/schemas/RoleEnum"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "email",
+                    "name"
+                ]
+            },
+            "UserCreateRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "minLength": 1,
+                        "maxLength": 254
+                    },
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                    },
+                    "role": {
+                        "$ref": "#/components/schemas/RoleEnum"
+                    },
+                    "password": {
+                        "type": "string",
+                        "writeOnly": true,
+                        "minLength": 8
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "email",
+                    "name",
+                    "password"
+                ]
+            },
+            "UserList": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "role": {
+                        "$ref": "#/components/schemas/RoleEnum"
+                    },
+                    "role_display": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "email",
+                    "id",
+                    "name",
+                    "role_display"
+                ]
+            },
+            "UserListRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "minLength": 1,
+                        "maxLength": 254
+                    },
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                    },
+                    "role": {
+                        "$ref": "#/components/schemas/RoleEnum"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "email",
+                    "name"
+                ]
+            },
+            "UserUpdate": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "role": {
+                        "$ref": "#/components/schemas/RoleEnum"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "UserUpdateRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                    },
+                    "role": {
+                        "$ref": "#/components/schemas/RoleEnum"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            }
+        },
+        "securitySchemes": {
+            "jwtAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Auth",
+            "description": "Authentication endpoints"
+        },
+        {
+            "name": "Users",
+            "description": "User management"
+        },
+        {
+            "name": "Contractors",
+            "description": "Contractor CRUD and metrics"
+        },
+        {
+            "name": "Reports",
+            "description": "Field / incident reports"
+        },
+        {
+            "name": "Daily Work",
+            "description": "Daily work documentation"
+        },
+        {
+            "name": "Dashboard",
+            "description": "KPI aggregations"
+        }
+    ]
+}

@@ -23,8 +23,8 @@ class UserViewSet(viewsets.ModelViewSet):
     queryset = User.objects.all().order_by("-created_at")
     permission_classes = [IsAdmin]
     filterset_fields = ["role", "is_active"]
-    search_fields = ["email", "username", "full_name"]
-    ordering_fields = ["date_joined", "email"]
+    search_fields = ["email", "name"]
+    ordering_fields = ["created_at", "email"]
 
     def get_serializer_class(self):
         if self.action == "create":

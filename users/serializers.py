@@ -9,8 +9,8 @@ class UserListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "username", "email", "full_name", "phone", "role", "role_display", "is_active", "date_joined"]
-        read_only_fields = ["id", "date_joined"]
+        fields = ["id", "email", "name", "role", "role_display", "is_active", "created_at"]
+        read_only_fields = ["id", "created_at"]
 
 
 class UserCreateSerializer(serializers.ModelSerializer):
@@ -18,7 +18,7 @@ class UserCreateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["username", "email", "full_name", "phone", "role", "password", "is_active"]
+        fields = ["email", "name", "role", "password", "is_active"]
 
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
@@ -27,4 +27,4 @@ class UserCreateSerializer(serializers.ModelSerializer):
 class UserUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ["full_name", "phone", "role", "is_active"]
+        fields = ["name", "role", "is_active"]
