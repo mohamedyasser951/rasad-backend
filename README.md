@@ -1,38 +1,12 @@
-# الراصد – Rasad Backend API
+# Rasad Backend — Multi-Tenant RBAC System
 
-> نظام متابعة البلاغات والأعمال اليومية للمقاولين
-> **Contractor Monitoring & Daily Work Documentation System**
-
----
+A Django REST Framework backend implementing strict multi-tenant isolation with role-based access control.
 
 ## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Framework | Django 5 + Django REST Framework |
-| Auth | JWT via `djangorestframework-simplejwt` |
-| Docs | Swagger/OpenAPI via `drf-spectacular` |
-| Filtering | `django-filter` |
-| CORS | `django-cors-headers` |
-| Images | `Pillow` |
-
----
-
-## Project Structure
-
-```
-backend/
-├── core/               # Django project config (settings, root URLs, API router)
-├── accounts/           # Custom User model + JWT auth (login/register/refresh/logout/me)
-├── users/              # User CRUD (admin-only)
-├── contractors/        # Contractor CRUD + performance metrics
-├── reports/            # Field/incident reports
-├── daily_work/         # Daily work documentation per contractor
-├── dashboard/          # Aggregated KPI view
-└── common/             # Shared: base model, permissions, pagination, utils
-```
-
----
+- **Django 4.2** + **Django REST Framework**
+- **JWT Authentication** via `djangorestframework-simplejwt`
+- **SQLite** (dev) / any DB via `DATABASE_URL`
+- **CORS** via `django-cors-headers`
 
 ## Quick Start
 
@@ -47,207 +21,79 @@ cp .env.example .env
 # 3. Run migrations
 python manage.py migrate
 
-# 4. Seed demo data
+# 4. Seed sample data (dev only)
 python manage.py seed
 
 # 5. Start server
 python manage.py runserver
 ```
 
----
+## Test Credentials (after seed)
+| Role    | Email              | Password     | Company          |
+|---------|--------------------|--------------|------------------|
+| Admin   | admin@rasad.com    | admin123!    | (all companies)  |
+| Manager | alice@rasad.com    | manager123!  | Alpha Corp       |
+| Manager | bob@rasad.com      | manager123!  | Beta Industries  |
+| Manager | carol@rasad.com    | manager123!  | Gamma Ltd        |
 
 ## API Reference
 
-### Base URL
+### Authentication
+| Method | URL | Description | Auth Required |
+|--------|-----|-------------|---------------|
+| POST | `/api/auth/login/` | Login → returns JWT tokens | No |
+| POST | `/api/auth/logout/` | Blacklist refresh token | Yes |
+| POST | `/api/auth/refresh/` | Refresh access token | Yes |
+| GET  | `/api/auth/me/` | Current user profile | Yes |
+| POST | `/api/auth/change-password/` | Change password | Yes |
+
+### Admin: Manager Management
+| Method | URL | Description | Role |
+|--------|-----|-------------|------|
+| GET    | `/api/auth/managers/` | List all managers | Admin |
+| POST   | `/api/auth/managers/` | Create manager | Admin |
+| GET    | `/api/auth/managers/<id>/` | Get manager detail | Admin |
+| PATCH  | `/api/auth/managers/<id>/` | Update manager | Admin |
+| DELETE | `/api/auth/managers/<id>/` | Delete manager | Admin |
+| PATCH  | `/api/auth/managers/<id>/assign-company/` | Assign to company | Admin |
+
+### Companies
+| Method | URL | Description | Role |
+|--------|-----|-------------|------|
+| GET    | `/api/companies/` | All companies (Admin) / Own company (Manager) | Both |
+| POST   | `/api/companies/` | Create company | Admin |
+| GET    | `/api/companies/<id>/` | Company detail | Both* |
+| PATCH  | `/api/companies/<id>/` | Update company | Admin |
+| DELETE | `/api/companies/<id>/` | Deactivate company | Admin |
+| GET    | `/api/companies/<id>/dashboard/` | Company stats | Both* |
+
+*Manager is restricted to their own company_id — attempting to access another company returns **403 Forbidden**.
+
+## Security Architecture
+
+### Multi-Tenant Isolation
+The `CompanyFilterMixin` and `CompanyQuerysetMixin` enforce isolation at two levels:
+1. **Queryset level** — Managers only ever query rows belonging to their company
+2. **Object level** — Even direct ID access is blocked if `company_id` doesn't match
+
+```python
+# Example: Manager tries to access /api/companies/99/ (not their company)
+# → 403 Forbidden: "Access denied. You can only access your own company's data."
 ```
-http://localhost:8000/api/v1/
-```
 
-### Interactive Docs
-- Swagger UI: http://localhost:8000/api/docs/
-- ReDoc:       http://localhost:8000/api/redoc/
-- Schema:      http://localhost:8000/api/schema/
-
----
-
-## Authentication
-
-All endpoints (except login/register) require a Bearer JWT token.
-
-```
-Authorization: Bearer <access_token>
-```
-
-### Auth Endpoints
-
-| Method | URL | Description |
-|---|---|---|
-| POST | `/api/v1/auth/login/` | Login → returns access + refresh tokens |
-| POST | `/api/v1/auth/register/` | Create account |
-| POST | `/api/v1/auth/refresh/` | Refresh access token |
-| POST | `/api/v1/auth/logout/` | Blacklist refresh token |
-| GET  | `/api/v1/auth/me/` | Current user profile |
-
-**Login request:**
-```json
-{ "email": "admin@rasad.sa", "password": "Admin@1234" }
-```
-
-**Login response:**
+### JWT Token Payload
 ```json
 {
-  "status": "success",
-  "access": "<jwt_access_token>",
-  "refresh": "<jwt_refresh_token>",
-  "user": { "id": 1, "email": "...", "role": "admin", ... }
+  "user_id": 1,
+  "name": "Alice Manager",
+  "email": "alice@rasad.com",
+  "role": "manager",
+  "company_id": 1
 }
 ```
 
----
-
-## Roles & Permissions
-
-| Role | Access |
-|---|---|
-| `admin` | Full access to everything |
-| `manager` | CRUD on contractors, reports, daily work; read users |
-| `user` | Create reports/daily work, read all data |
-
----
-
-## Endpoints
-
-### Users (`/api/v1/users/`) – Admin only
-```
-GET    /api/v1/users/           List all users
-POST   /api/v1/users/           Create user
-GET    /api/v1/users/{id}/      User details
-PUT    /api/v1/users/{id}/      Update user
-DELETE /api/v1/users/{id}/      Delete user
-POST   /api/v1/users/{id}/set_password/  Change password
-```
-
-### Contractors (`/api/v1/contractors/`) – Manager/Admin write, User read
-```
-GET    /api/v1/contractors/              List (filterable, searchable, paginated)
-POST   /api/v1/contractors/             Create
-GET    /api/v1/contractors/{id}/        Details
-PUT    /api/v1/contractors/{id}/        Update
-DELETE /api/v1/contractors/{id}/        Soft delete
-GET    /api/v1/contractors/{id}/profile/ Profile with recent reports + daily work
-```
-
-**Filters:** `name`, `classification` (A/B/C/D), `is_active`
-**Search:** `name`, `commercial_register`, `contact_person`
-
-### Reports (`/api/v1/reports/`) – All authenticated
-```
-GET    /api/v1/reports/              List (filterable, searchable, paginated)
-POST   /api/v1/reports/             Create (multipart/form-data for images)
-GET    /api/v1/reports/{id}/        Details
-PUT    /api/v1/reports/{id}/        Update
-DELETE /api/v1/reports/{id}/        Soft delete
-PATCH  /api/v1/reports/{id}/change_status/  Change status
-```
-
-**Filters:** `type`, `status`, `contractor`, `created_at_after`, `created_at_before`
-**Search:** `report_number`, `location_name`, `observer_name`, `contractor__name`
-
-**Report types:** `lighting` إنارة | `asphalt` أسفلت | `sidewalk` أرصفة | `other` أخرى
-
-**Report statuses:** `new` | `in_progress` | `completed` | `violation` | `closed`
-
-### Daily Work (`/api/v1/daily-work/`) – All authenticated
-```
-GET    /api/v1/daily-work/              List
-POST   /api/v1/daily-work/             Create (multipart/form-data)
-GET    /api/v1/daily-work/{id}/        Details
-PUT    /api/v1/daily-work/{id}/        Update
-DELETE /api/v1/daily-work/{id}/        Soft delete
-PATCH  /api/v1/daily-work/{id}/change_status/  Change status
-```
-
-**Filters:** `contractor_id`, `status`, `work_date`, `work_date_after`, `work_date_before`
-**Search:** `supervisor_name`, `activity`, `contractor__name`
-
-### Dashboard (`/api/v1/dashboard/`) – All authenticated
-```
-GET /api/v1/dashboard/   KPIs + map points + status/type breakdown + at-risk contractors
-```
-
-**Response includes:**
-- `kpis`: total_reports, daily_reports, active_contractors, pending_daily_work
-- `status_breakdown`: count per report status
-- `type_breakdown`: count per report type
-- `map_points`: GPS coordinates for Leaflet map
-- `at_risk_contractors`: contractors with ≥3 violations
-
----
-
-## Pagination
-
-All list endpoints are paginated. Query params:
-- `page` – page number (default: 1)
-- `page_size` – items per page (default: 20, max: 200)
-
-Response envelope:
-```json
-{
-  "count": 42,
-  "next": "http://localhost:8000/api/v1/reports/?page=2",
-  "previous": null,
-  "results": [...]
-}
-```
-
----
-
-## Image Upload
-
-POST/PUT endpoints that accept images use `multipart/form-data`:
-
+### Running Tests
 ```bash
-curl -X POST http://localhost:8000/api/v1/reports/ \
-  -H "Authorization: Bearer <token>" \
-  -F "type=lighting" \
-  -F "observer_name=م. محمد" \
-  -F "location_name=حي الندى" \
-  -F "latitude=24.7136" \
-  -F "longitude=46.6753" \
-  -F "before_image=@/path/to/before.jpg" \
-  -F "after_image=@/path/to/after.jpg"
+python manage.py test --verbosity=2
 ```
-
----
-
-## Demo Credentials (after `python manage.py seed`)
-
-| Role | Email | Password |
-|---|---|---|
-| Admin | admin@rasad.sa | Admin@1234 |
-| Manager | manager@rasad.sa | Manager@1234 |
-| User | user@rasad.sa | User@1234 |
-
----
-
-## Frontend Integration (React)
-
-Update `VITE_API_BASE_URL` in your `.env`:
-```
-VITE_API_BASE_URL=http://localhost:8000
-```
-
-The existing `src/api/client.js` and `src/api/endpoints.js` already point to `/api/reports/`, `/api/contractors/`, `/api/daily-work/` — update them to the versioned paths `/api/v1/reports/` etc.
-
----
-
-## Production Checklist
-
-- [ ] Set `DEBUG=False` in `.env`
-- [ ] Generate a strong `SECRET_KEY`
-- [ ] Configure PostgreSQL (replace SQLite `DATABASE_URL`)
-- [ ] Set `ALLOWED_HOSTS` to your domain
-- [ ] Set `CORS_ALLOWED_ORIGINS` to your frontend domain
-- [ ] Run `python manage.py collectstatic`
-- [ ] Serve with Gunicorn + Nginx
-- [ ] Configure media file serving (S3 or Nginx)
+15 tests covering auth, admin permissions, and manager isolation.

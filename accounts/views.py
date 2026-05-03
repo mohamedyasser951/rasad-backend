@@ -1,91 +1,113 @@
-"""
-Auth ViewSet: login, register, refresh, logout, me.
-"""
 from django.contrib.auth import get_user_model
-from rest_framework import status, viewsets
-from rest_framework.decorators import action
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework import generics, status
 from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticated
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from rest_framework_simplejwt.tokens import RefreshToken
-from rest_framework_simplejwt.views import TokenRefreshView
-from rest_framework_simplejwt.exceptions import TokenError
-from drf_spectacular.utils import extend_schema, extend_schema_view
 
+from .permissions import IsAdmin
 from .serializers import (
-    RegisterSerializer,
-    UserProfileSerializer,
     CustomTokenObtainPairSerializer,
+    UserListSerializer,
+    CreateManagerSerializer,
+    UpdateManagerSerializer,
+    AssignCompanySerializer,
+    ChangePasswordSerializer,
+    ProfileSerializer,
 )
 
 User = get_user_model()
 
 
-@extend_schema(tags=["Auth"])
-class AuthViewSet(viewsets.ViewSet):
-    permission_classes = [AllowAny]
+# ─── Auth ─────────────────────────────────────────────────────────────────────
 
-    @extend_schema(
-        request={"application/json": {"type": "object", "properties": {
-            "email": {"type": "string"}, "password": {"type": "string"}
-        }}},
-        responses={200: UserProfileSerializer},
-        summary="تسجيل الدخول / Login",
-    )
-    def login(self, request):
-        serializer = CustomTokenObtainPairSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        return Response(
-            {"status": "success", **serializer.validated_data},
-            status=status.HTTP_200_OK,
-        )
+class LoginView(TokenObtainPairView):
+    """POST /api/auth/login/  — returns access + refresh tokens + user info."""
+    serializer_class = CustomTokenObtainPairSerializer
 
-    @extend_schema(
-        request=RegisterSerializer,
-        responses={201: UserProfileSerializer},
-        summary="إنشاء حساب / Register",
-    )
-    def register(self, request):
-        serializer = RegisterSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        user = serializer.save()
-        refresh = RefreshToken.for_user(user)
-        return Response(
-            {
-                "status": "success",
-                "message": "تم إنشاء الحساب بنجاح.",
-                "access": str(refresh.access_token),
-                "refresh": str(refresh),
-                "user": UserProfileSerializer(user).data,
-            },
-            status=status.HTTP_201_CREATED,
-        )
 
-    @extend_schema(
-        request={"application/json": {"type": "object", "properties": {"refresh": {"type": "string"}}}},
-        summary="تجديد التوكن / Refresh Token",
-    )
-    def refresh(self, request):
-        serializer = TokenRefreshView.get_serializer_class()(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        return Response({"status": "success", **serializer.validated_data})
+class LogoutView(APIView):
+    """POST /api/auth/logout/  — blacklists the refresh token."""
+    permission_classes = [IsAuthenticated]
 
-    @extend_schema(
-        request={"application/json": {"type": "object", "properties": {"refresh": {"type": "string"}}}},
-        summary="تسجيل الخروج / Logout",
-    )
-    def logout(self, request):
+    def post(self, request):
         try:
-            refresh_token = request.data.get("refresh")
-            if refresh_token:
-                token = RefreshToken(refresh_token)
-                token.blacklist()
-            return Response({"status": "success", "message": "تم تسجيل الخروج."}, status=status.HTTP_200_OK)
-        except TokenError:
-            return Response({"status": "error", "detail": "توكن غير صالح."}, status=status.HTTP_400_BAD_REQUEST)
+            refresh_token = request.data["refresh"]
+            token = RefreshToken(refresh_token)
+            token.blacklist()
+            return Response({"detail": "Successfully logged out."}, status=status.HTTP_200_OK)
+        except Exception:
+            return Response({"detail": "Invalid token."}, status=status.HTTP_400_BAD_REQUEST)
 
-    @extend_schema(responses={200: UserProfileSerializer}, summary="بيانات المستخدم الحالي / Me")
-    def me(self, request):
-        if not request.user.is_authenticated:
-            return Response({"detail": "غير مصرح."}, status=status.HTTP_401_UNAUTHORIZED)
-        serializer = UserProfileSerializer(request.user)
-        return Response({"status": "success", "data": serializer.data})
+
+class MeView(APIView):
+    """GET /api/auth/me/  — returns the current user's profile."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        serializer = ProfileSerializer(request.user)
+        return Response(serializer.data)
+
+
+class ChangePasswordView(APIView):
+    """POST /api/auth/change-password/"""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = ChangePasswordSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        user = request.user
+        if not user.check_password(serializer.validated_data["old_password"]):
+            return Response(
+                {"old_password": "Incorrect password."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        user.set_password(serializer.validated_data["new_password"])
+        user.save()
+        return Response({"detail": "Password changed successfully."})
+
+
+# ─── Admin: Manager Management ───────────────────────────────────────────────
+
+class ManagerListCreateView(generics.ListCreateAPIView):
+    """
+    GET  /api/managers/       — Admin: list all managers
+    POST /api/managers/       — Admin: create a new manager
+    """
+    permission_classes = [IsAdmin]
+
+    def get_queryset(self):
+        qs = User.objects.filter(role=User.Role.MANAGER).select_related("company")
+        company_id = self.request.query_params.get("company_id")
+        if company_id:
+            qs = qs.filter(company_id=company_id)
+        return qs
+
+    def get_serializer_class(self):
+        if self.request.method == "POST":
+            return CreateManagerSerializer
+        return UserListSerializer
+
+
+class ManagerDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """
+    GET    /api/managers/<id>/  — Admin: retrieve manager
+    PATCH  /api/managers/<id>/  — Admin: update manager
+    DELETE /api/managers/<id>/  — Admin: delete manager
+    """
+    permission_classes = [IsAdmin]
+    queryset = User.objects.filter(role=User.Role.MANAGER).select_related("company")
+    serializer_class = UpdateManagerSerializer
+    http_method_names = ["get", "patch", "delete", "head", "options"]
+
+
+class AssignManagerToCompanyView(generics.UpdateAPIView):
+    """
+    PATCH /api/managers/<id>/assign-company/  — Admin: assign manager to company
+    """
+    permission_classes = [IsAdmin]
+    queryset = User.objects.filter(role=User.Role.MANAGER)
+    serializer_class = AssignCompanySerializer
+    http_method_names = ["patch", "head", "options"]

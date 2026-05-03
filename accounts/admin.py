@@ -5,10 +5,21 @@ from .models import User
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
-    list_display = ["email", "username", "full_name", "role", "is_active", "date_joined"]
-    list_filter = ["role", "is_active", "is_staff"]
-    search_fields = ["email", "username", "full_name"]
-    ordering = ["-date_joined"]
-    fieldsets = BaseUserAdmin.fieldsets + (
-        ("بيانات إضافية", {"fields": ("full_name", "phone", "role", "avatar")}),
+    list_display = ["email", "name", "role", "company", "is_active", "created_at"]
+    list_filter = ["role", "is_active", "company"]
+    search_fields = ["email", "name"]
+    ordering = ["-created_at"]
+
+    fieldsets = (
+        (None, {"fields": ("email", "password")}),
+        ("Personal Info", {"fields": ("name", "role", "company")}),
+        ("Permissions", {"fields": ("is_active", "is_staff", "is_superuser",
+                                    "groups", "user_permissions")}),
+        ("Dates", {"fields": ("last_login",)}),
+    )
+    add_fieldsets = (
+        (None, {
+            "classes": ("wide",),
+            "fields": ("email", "name", "role", "company", "password1", "password2"),
+        }),
     )

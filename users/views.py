@@ -20,7 +20,7 @@ User = get_user_model()
     destroy=extend_schema(summary="حذف مستخدم"),
 )
 class UserViewSet(viewsets.ModelViewSet):
-    queryset = User.objects.all().order_by("-date_joined")
+    queryset = User.objects.all().order_by("-created_at")
     permission_classes = [IsAdmin]
     filterset_fields = ["role", "is_active"]
     search_fields = ["email", "username", "full_name"]
