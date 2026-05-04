@@ -125,7 +125,7 @@ SIMPLE_JWT = {
 
 CORS_ALLOWED_ORIGINS = config(
     "CORS_ALLOWED_ORIGINS",
-    default="http://localhost:5173,http://127.0.0.1:5173",
+    default="http://localhost:5173,http://127.0.0.1:5173,https://al-rasad.onrender.com",
 ).split(",")
 CORS_ALLOW_CREDENTIALS = True
 
@@ -168,8 +168,9 @@ MEDIA_URL = config("MEDIA_URL", default="/media/")
 MEDIA_ROOT = BASE_DIR / config("MEDIA_ROOT", default="media")
 
 # Security
-CSRF_TRUSTED_ORIGINS = [f"https://{host}" for host in ALLOWED_HOSTS if "onrender.com" in host]
-if not CSRF_TRUSTED_ORIGINS:
-    CSRF_TRUSTED_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
+CSRF_TRUSTED_ORIGINS = config(
+    "CSRF_TRUSTED_ORIGINS",
+    default="https://al-rasad.onrender.com,http://localhost:5173,http://127.0.0.1:5173",
+).split(",")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
