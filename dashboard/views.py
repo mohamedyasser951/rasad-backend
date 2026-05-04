@@ -12,11 +12,13 @@ from common.permissions import IsUser
 from reports.models import Report
 from contractors.models import Contractor
 from daily_work.models import DailyWork
+from .serializers import DashboardSerializer
 
 
-@extend_schema(tags=["Dashboard"], summary="KPI لوحة التحكم الرئيسية")
+@extend_schema(tags=["Dashboard"], summary="KPI لوحة التحكم الرئيسية", responses=DashboardSerializer)
 class DashboardView(APIView):
     permission_classes = [IsUser]
+    serializer_class = DashboardSerializer
 
     def get(self, request):
         today = timezone.now().date()

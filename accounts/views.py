@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from rest_framework import generics, status
+from rest_framework import generics, status, serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
@@ -19,6 +19,10 @@ from .serializers import (
     ChangePasswordSerializer,
     ProfileSerializer,
 )
+
+
+class LogoutSerializer(serializers.Serializer):
+    refresh = serializers.CharField(help_text="The refresh token to blacklist.")
 
 User = get_user_model()
 
@@ -43,6 +47,7 @@ class LoginView(TokenObtainPairView):
 class LogoutView(APIView):
     """POST /api/auth/logout/  — blacklists the refresh token."""
     permission_classes = [IsAuthenticated]
+    serializer_class = LogoutSerializer
 
     def post(self, request):
         try:
@@ -57,6 +62,7 @@ class LogoutView(APIView):
 class MeView(APIView):
     """GET /api/auth/me/  — returns the current user's profile."""
     permission_classes = [IsAuthenticated]
+    serializer_class = ProfileSerializer
 
     def get(self, request):
         serializer = ProfileSerializer(request.user)
@@ -66,6 +72,7 @@ class MeView(APIView):
 class ChangePasswordView(APIView):
     """POST /api/auth/change-password/"""
     permission_classes = [IsAuthenticated]
+    serializer_class = ChangePasswordSerializer
 
     def post(self, request):
         serializer = ChangePasswordSerializer(data=request.data)

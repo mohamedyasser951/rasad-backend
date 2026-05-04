@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from drf_spectacular.utils import extend_schema_field
 from contractors.models import Contractor
 from contractors.serializers import ContractorMinimalSerializer
 from .models import Report
@@ -29,10 +30,12 @@ class ReportSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "report_number", "created_at", "updated_at", "created_by"]
 
+    @extend_schema_field(serializers.URLField())
     def get_before_image_url(self, obj):
         req = self.context.get("request")
         return req.build_absolute_uri(obj.before_image.url) if obj.before_image and req else None
 
+    @extend_schema_field(serializers.URLField())
     def get_after_image_url(self, obj):
         req = self.context.get("request")
         return req.build_absolute_uri(obj.after_image.url) if obj.after_image and req else None
