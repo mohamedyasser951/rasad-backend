@@ -3,8 +3,11 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
+import logging
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from rest_framework_simplejwt.tokens import RefreshToken
+
+logger = logging.getLogger(__name__)
 
 from .permissions import IsAdmin
 from .serializers import (
@@ -25,6 +28,16 @@ User = get_user_model()
 class LoginView(TokenObtainPairView):
     """POST /api/auth/login/  — returns access + refresh tokens + user info."""
     serializer_class = CustomTokenObtainPairSerializer
+
+    def post(self, request, *args, **kwargs):
+        logger.info(f"Login attempt for email: {request.data.get('email')}")
+        try:
+            response = super().post(request, *args, **kwargs)
+            logger.info(f"Login successful for email: {request.data.get('email')}")
+            return response
+        except Exception as e:
+            logger.error(f"Login failed for email: {request.data.get('email')} - Error: {str(e)}")
+            raise e
 
 
 class LogoutView(APIView):
